@@ -21,6 +21,14 @@ def require_service(module: str):
     return service
 
 
+@router.post("/habitat_survey/{entry_id}/release-fields", response_model=ActionResult)
+def update_habitat_release_fields(entry_id: int, payload: EntryPayload) -> ActionResult:
+    """栖息地调查补录放归核定材料（现场范围、适配物种、有效期），并同步放归待办。"""
+    service = require_service("habitat_survey")
+    entry, message = service.update_release_fields(entry_id, payload.values)
+    return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
 @router.get("/{module}", response_model=PageResult[dict])
 def list_entries(
     module: str,
